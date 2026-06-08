@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<title>角度マスター</title>
+<style>
+/* ============================================================
+   角度マスター CSS
+   カラーテーマ: 青・オレンジ・白
+   ============================================================ */
+:root {
+  --blue:      #1976D2;
+  --blue-dk:   #1565C0;
+  --blue-lt:   #42A5F5;
+  --blue-bg:   #E3F2FD;
+  --blue-mid:  #90CAF9;
+  --oran:      #FF8F00;
+  --oran-dk:   #E65100;
+  --grn:       #2E7D32;
+  --grn-bg:    #E8F5E9;
+  --red:       #C62828;
+  --red-bg:    #FFEBEE;
+  --txt:       #1A237E;
+  --gray:      #607D8B;
+  --R:         16px;
+  --SH:        0 4px 22px rgba(21,101,192,.18);
+}
+*,::before,::after { box-sizing:border-box; margin:0; padding:0; }
+html { font-size:16px; }
+body {
+  font-family:"Hiragino Kaku Gothic ProN","Meiryo","Yu Gothic",sans-serif;
+  background: linear-gradient(145deg,#BBDEFB 0%,#E3F2FD 60%,#FFF8E1 100%);
+  min-height:100vh;
+  display:flex; align-items:flex-start; justify-content:center;
+  padding:12px 8px 50px;
+}
+#app { width:100%; max-width:700px; }
+.screen { display:none; }
+.screen.active { display:block; animation:fadeIn .28s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+/* ---- CARD ---- */
+.card {
+  background:#fff; border-radius:var(--R); box-shadow:var(--SH); padding:22px;
+}
+/* ---- START ---- */
+.s-logo { text-align:center; margin-bottom:24px; }
+.s-title {
+  font-size:2.5rem; font-weight:900; color:var(--blue-dk);
+  line-height:1.15; margin-bottom:5px;
+  text-shadow:2px 2px 0 rgba(255,143,0,.2);
+}
+.s-sub { color:var(--blue); font-size:.95rem; }
+.diff-lbl { text-align:center; font-weight:700; font-size:1.1rem; color:var(--txt); margin-bottom:13px; }
+.diff-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.diff-btn {
+  border:3px solid; border-radius:var(--R); padding:18px 10px;
+  cursor:pointer; background:#fff; text-align:center; font-weight:700;
+  transition:transform .12s,box-shadow .12s;
+}
+.diff-btn:hover  { transform:scale(1.04); box-shadow:var(--SH); }
+.diff-btn:active { transform:scale(.97); }
+.d-nm { font-size:1.25rem; margin-bottom:5px; }
+.d-ds { font-size:.78rem; font-weight:400; line-height:1.4; opacity:.82; }
+.d-easy   { border-color:#42A5F5; color:#0D47A1; background:#E3F2FD; }
+.d-norm   { border-color:#66BB6A; color:#1B5E20; background:#E8F5E9; }
+.d-hard   { border-color:var(--oran); color:var(--oran-dk); background:#FFF3E0; }
+.d-oni    { border-color:#E91E63; color:#880E4F; background:#FCE4EC; grid-column:1/-1; }
+/* ---- QUIZ ---- */
+.qhdr { display:flex; align-items:center; gap:8px; margin-bottom:13px; }
+.qctr { font-size:.9rem; font-weight:700; color:var(--blue); white-space:nowrap; }
+.prg  { flex:1; height:10px; background:var(--blue-bg); border-radius:5px; overflow:hidden; }
+.prf  { height:100%; background:linear-gradient(90deg,#42A5F5,var(--oran)); transition:width .4s; }
+.scr  { font-size:.9rem; font-weight:700; color:var(--grn); white-space:nowrap; }
+.badge {
+  display:inline-block; padding:3px 11px; border-radius:20px;
+  font-size:.76rem; font-weight:700; margin-bottom:10px;
+}
+.b-easy { background:#E3F2FD; color:#0D47A1; }
+.b-norm { background:#E8F5E9; color:#1B5E20; }
+.b-hard { background:#FFF3E0; color:var(--oran-dk); }
+.b-oni  { background:#FCE4EC; color:#880E4F; }
+/* SVG枠 */
+.svgbox {
+  background:#F8FAFF; border:2px solid var(--blue-bg); border-radius:12px;
+  min-height:195px; display:flex; align-items:center; justify-content:center;
+  margin-bottom:13px; overflow:hidden;
+}
+.svgbox svg { width:100%; height:auto; display:block; }
+/* 問題文 */
+.qtext {
+  font-size:1.1rem; font-weight:700; text-align:center;
+  color:var(--txt); line-height:1.6; margin-bottom:16px;
+}
+/* ヒントボックス */
+.hbox { background:#FFFDE7; border:2px solid #FFD54F; border-radius:12px;
+  padding:11px 14px; margin-bottom:12px; display:none; }
+.hbox.on { display:block; }
+.ht { font-weight:700; color:var(--oran-dk); font-size:.86rem; margin-bottom:4px; }
+.hb { color:#4E342E; white-space:pre-line; line-height:1.75; font-size:.9rem; }
+/* フィードバック */
+.fb { text-align:center; padding:11px; border-radius:10px;
+  font-weight:700; font-size:1rem; margin-bottom:11px; display:none; }
+.fb.ok { background:var(--grn-bg); color:var(--grn); display:block; }
+.fb.ng { background:var(--red-bg); color:var(--red); display:block; }
+/* 解説 */
+.expbox { background:#F3E5F5; border:2px solid #AB47BC; border-radius:12px;
+  padding:11px 14px; margin-bottom:12px; display:none; }
+.expbox.on { display:block; }
+.et { font-weight:700; color:#6A1B9A; font-size:.86rem; margin-bottom:4px; }
+.eb { white-space:pre-line; line-height:1.78; color:#311B92; font-size:.9rem; }
+/* 選択肢 */
+.choices { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-bottom:13px; }
+.ch {
+  padding:16px 8px; background:var(--blue-bg);
+  border:3px solid var(--blue-mid); border-radius:var(--R);
+  font-size:1.3rem; font-weight:700; color:var(--txt);
+  cursor:pointer; text-align:center; transition:background .1s,transform .1s;
+}
+.ch:not(:disabled):hover { background:#BBDEFB; transform:scale(1.025); }
+.ch.ok { background:var(--grn-bg); border-color:var(--grn); color:var(--grn); }
+.ch.ng { background:var(--red-bg); border-color:var(--red); color:var(--red); opacity:.65; }
+.ch:disabled { cursor:default; }
+/* ボタン */
+.brow { display:flex; gap:9px; flex-wrap:wrap; justify-content:center; }
+.btn {
+  padding:12px 22px; border:none; border-radius:12px;
+  font-size:.95rem; font-weight:700; cursor:pointer;
+  transition:opacity .12s,transform .1s;
+}
+.btn:hover:not(:disabled) { opacity:.86; transform:scale(1.025); }
+.btn:disabled { opacity:.42; cursor:default; }
+.b-hint { background:#FFD54F; color:#4E342E; }
+.b-next { background:var(--oran); color:#fff; }
+.b-pri  { background:var(--blue); color:#fff; }
+.b-sec  { background:#ECEFF1; color:#37474F; }
+.b-wide { width:100%; padding:15px; font-size:1rem; margin-bottom:8px; display:block; text-align:center; border-radius:12px; }
+/* ---- RESULT ---- */
+.rtop { text-align:center; margin-bottom:16px; }
+.rtitle { font-size:1.7rem; font-weight:900; color:var(--txt); margin-bottom:6px; }
+.rbig   { font-size:3rem; font-weight:900; color:var(--oran); line-height:1; }
+.rcom   { color:var(--blue); margin-top:6px; font-size:.95rem; }
+.srow   { display:flex; justify-content:center; gap:26px; margin:14px 0; }
+.si     { text-align:center; }
+.sn     { font-size:1.9rem; font-weight:700; }
+.sl     { font-size:.76rem; color:var(--gray); }
+.ancard { background:var(--blue-bg); border-radius:12px; padding:13px 15px; margin-bottom:14px; }
+.an-ttl { font-weight:700; margin-bottom:9px; color:var(--txt); font-size:.94rem; }
+.ai     { display:flex; align-items:flex-start; gap:7px; padding:5px 0;
+  font-size:.86rem; border-bottom:1px solid rgba(0,0,0,.06); line-height:1.5; }
+.ai:last-child { border-bottom:none; }
+.aico   { font-size:1rem; flex-shrink:0; margin-top:1px; }
+/* ---- 星アニメーション ---- */
+#sct { position:fixed; inset:0; pointer-events:none; z-index:9999; overflow:hidden; }
+.star { position:absolute; font-size:1.7rem; animation:sup 1.15s ease-out forwards; }
+@keyframes sup {
+  0%   { transform:scale(.3) translateY(0); opacity:1; }
+  100% { transform:scale(1.4) translateY(-200px); opacity:0; }
+}
+/* ---- 問題ドット進捗 ---- */
+.qdots {
+  display:flex; flex-wrap:wrap; gap:5px; justify-content:center;
+  margin:0 0 11px;
+}
+.qdot {
+  width:26px; height:26px; border-radius:50%;
+  border:2px solid #B0BEC5; background:#fff;
+  font-size:.68rem; font-weight:700; color:#90A4AE;
+  display:flex; align-items:center; justify-content:center;
+  transition:all .2s;
+}
+.qdot.cur    { border-color:var(--blue); color:var(--blue); font-weight:900; }
+.qdot.ok     { background:var(--grn); border-color:var(--grn); color:#fff; }
+.qdot.retry  { background:var(--oran); border-color:var(--oran); color:#fff; }
+.qdot.ng     { background:var(--red); border-color:var(--red); color:#fff; }
+/* ---- ヒントボタン群 ---- */
+.hbtns { display:flex; gap:7px; flex-wrap:wrap; justify-content:center; margin-bottom:0; }
+.hb-item { padding:10px 14px; font-size:.88rem; flex:1; min-width:85px; max-width:130px; }
+.hb-item.lit { background:var(--oran); color:#fff; }
+/* ---- 次の問題ボタン ---- */
+.next-wrap { text-align:center; margin-top:10px; }
+.next-wrap .btn { width:100%; padding:14px; font-size:1rem; }
+/* レスポンシブ */
+@media(max-width:460px){
+  .s-title { font-size:2rem; }
+  .diff-grid { grid-template-columns:1fr; }
+  .d-oni { grid-column:1; }
+  .choices { gap:7px; }
+  .ch { font-size:1.1rem; padding:13px 5px; }
+  .qtext { font-size:1rem; }
+  .card { padding:16px; }
+  .rbig { font-size:2.4rem; }
+  .hb-item { padding:9px 8px; font-size:.82rem; }
+}
+</style>
+</head>
+<body>
+<div id="sct"></div>
+<div id="app">
+
+<!-- =========== スタート画面 =========== -->
+<div id="sStart" class="screen active">
+<div class="card">
+  <div class="s-logo">
+    <div class="s-title">📐 角度マスター</div>
+    <div class="s-sub">角度の性質を使って問題を解こう！</div>
+  </div>
+  <div class="diff-lbl">むずかしさをえらぼう</div>
+  <div class="diff-grid">
+    <div class="diff-btn d-easy" onclick="startGame('easy')">
+      <div class="d-nm">⭐ かんたん</div>
+      <div class="d-ds">三角定規1枚<br>対頂角・直線の基本</div>
+    </div>
+    <div class="diff-btn d-norm" onclick="startGame('normal')">
+      <div class="d-nm">⭐⭐ ふつう</div>
+      <div class="d-ds">三角定規の組み合わせ<br>180°を利用する</div>
+    </div>
+    <div class="diff-btn d-hard" onclick="startGame('hard')">
+      <div class="d-nm">⭐⭐⭐ むずかしい</div>
+      <div class="d-ds">三角定規2〜3枚<br>複数の性質を使う</div>
+    </div>
+    <div class="diff-btn d-oni" onclick="startGame('oni')">
+      <div class="d-nm">💀 鬼</div>
+      <div class="d-ds">360°・複合問題・複数ステップの推論</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- =========== クイズ画面 =========== -->
+<div id="sQuiz" class="screen">
+<div class="card">
+  <div class="qhdr">
+    <div class="qctr" id="qctr">問題 1 / 10</div>
+    <div class="prg"><div class="prf" id="prf" style="width:0%"></div></div>
+    <div class="scr"  id="scr">⭕ 0</div>
+  </div>
+  <div class="qdots" id="qdots"></div>
+  <span class="badge b-easy" id="badge">かんたん</span>
+  <div class="svgbox" id="svgbox"></div>
+  <div class="qtext"  id="qtext"></div>
+  <div class="hbox" id="hbox">
+    <div class="ht" id="ht">💡 ヒント 1</div>
+    <div class="hb" id="hb"></div>
+  </div>
+  <div class="fb" id="fb"></div>
+  <div class="expbox" id="expbox">
+    <div class="et">📖 解説</div>
+    <div class="eb" id="eb"></div>
+  </div>
+  <div class="choices" id="choices"></div>
+  <div class="hbtns" id="actbtn"></div>
+  <div class="next-wrap" id="nextwrap"></div>
+</div>
+</div>
+
+<!-- =========== 結果画面 =========== -->
+<div id="sResult" class="screen">
+<div class="card">
+  <div class="rtop">
+    <div class="rtitle" id="rtitle">🎉 おわり！</div>
+    <div class="rbig"   id="rbig">10 / 10</div>
+    <div class="rcom"   id="rcom"></div>
+  </div>
+  <div class="srow">
+    <div class="si"><div class="sn" style="color:var(--grn)" id="sok">0</div><div class="sl">せいかい</div></div>
+    <div class="si"><div class="sn" style="color:var(--red)" id="sng">0</div><div class="sl">まちがい</div></div>
+    <div class="si"><div class="sn" style="color:var(--blue)" id="srt">0%</div><div class="sl">せいかいりつ</div></div>
+  </div>
+  <div class="ancard">
+    <div class="an-ttl">📊 学習分析</div>
+    <div id="anal"></div>
+  </div>
+  <div class="ancard">
+    <div class="an-ttl">📝 問題ごとの結果</div>
+    <div id="qresults"></div>
+  </div>
+  <button class="btn b-pri b-wide" id="rwbtn" onclick="retryWeak()" style="display:none">
+    🔥 まちがえた問題だけもう一度！
+  </button>
+  <button class="btn b-next b-wide" onclick="startGame(G.diff)">🔄 もう一度（同じレベル）</button>
+  <button class="btn b-sec  b-wide" onclick="show('sStart')">🏠 スタートにもどる</button>
+</div>
+</div>
+</div>
+
+<script>
+'use strict';
+/* ============================================================
+   ゲーム状態 (Global State)
+   ============================================================ */
+const G = {
+  diff:'easy', qs:[], idx:0, score:0,
+  att:0, hlv:0, wrongs:[], topErr:{}, done:false,
+  qStatus:[]  // 'fresh'|'ok'|'retry'|'ng'
+};
+
+/* ============================================================
+   ユーティリティ
+   ============================================================ */
+const $    = id => document.getElementById(id);
+const d2r  = d  => d * Math.PI / 180;
+function shuffle(a){
+  const b=[...a];
+  for(let i=b.length-1;i>0;i--){
+    const j=0|Math.random()*(i+1);
+    [b[i],b[j]]=[b[j],b[i]];
+  }
+  return b;
+}
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+/* ============================================================
+   SVG ヘルパー関数群
+   ============================================================ */
+const VW=360, VH=240;
+const SW = body => `<svg viewBox="0 0 ${VW} ${VH}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+
+/* テキスト */
+const TXT=(x,y,t,c='#1A237E',s=14,b=false)=>
+  `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle"
+   font-family="sans-serif" font-size="${s}" font-weight="${b?'bold':'normal'}" fill="${c}">${t}</text>`;
+
+/* 直線 */
+const LN=(x1,y1,x2,y2,c='#444',w=2.5)=>
+  `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"/>`;
+
+/* 直角マーク */
+const RA=(x,y,s=11)=>
+  `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="none" stroke="#555" stroke-width="1.5"/>`;
+
+/* 扇形セクター (cx,cy から a1→a2 まで CCW) */
+const SEC=(cx,cy,r,a1,a2,fill='none',stroke='#555',sw=2)=>{
+  const x1=cx+r*Math.cos(d2r(a1)), y1=cy-r*Math.sin(d2r(a1));
+  const x2=cx+r*Math.cos(d2r(a2)), y2=cy-r*Math.sin(d2r(a2));
+  const la=(a2-a1)>180?1:0;
+  return `<path d="M ${cx},${cy} L ${x1},${y1} A ${r},${r} 0 ${la},0 ${x2},${y2} Z"
+    fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+};
+
+/* 弧のみ */
+const ARC=(cx,cy,r,a1,a2,stroke='#888',sw=1.5,dash='')=>{
+  const x1=cx+r*Math.cos(d2r(a1)), y1=cy-r*Math.sin(d2r(a1));
+  const x2=cx+r*Math.cos(d2r(a2)), y2=cy-r*Math.sin(d2r(a2));
+  const la=(a2-a1)>180?1:0;
+  return `<path d="M ${x1},${y1} A ${r},${r} 0 ${la},0 ${x2},${y2}"
+    fill="none" stroke="${stroke}" stroke-width="${sw}" ${dash?`stroke-dasharray="${dash}"`:''}/>`
+};
+
+/* 中心から方向aへ長さrの線 */
+const RAD=(cx,cy,a,r,c='#555',w=2)=>LN(cx,cy,cx+r*Math.cos(d2r(a)),cy-r*Math.sin(d2r(a)),c,w);
+
+/* ============================================================
+   SVG 生成関数
+   ============================================================ */
+
+/* --- 45-45-90 三角定規 ---
+   unknown: 'A'(左下45°) | 'B'(右下90°) | 'C'(右上45°) */
+function svgTri45(unknown,hl=0){
+  const Ax=90,Ay=205,Bx=240,By=205,Cx=240,Cy=55;
+  const c='#42A5F5',uc='#E53935',kc='#1A237E';
+  const L={A:'45°',B:'90°',C:'45°'}; L[unknown]='☆';
+  const gc=v=>v===unknown?uc:kc, gs=v=>v===unknown?18:13;
+  let hi='';
+  if(hl>=2){
+    if(unknown==='A') hi=LN(Ax,Ay,Bx,By,'#FF8F00',3.5)+LN(Ax,Ay,Cx,Cy,'#FF8F00',3.5);
+    if(unknown==='C') hi=LN(Cx,Cy,Ax,Ay,'#FF8F00',3.5)+LN(Cx,Cy,Bx,By,'#FF8F00',3.5);
+  }
+  return SW(`
+    <polygon points="${Ax},${Ay} ${Bx},${By} ${Cx},${Cy}" fill="${c}44" stroke="${c}" stroke-width="2.5"/>
+    ${hi}${RA(Bx-11,By-11)}
+    ${TXT(Ax+34,Ay-17,L.A,gc('A'),gs('A'),unknown==='A')}
+    ${TXT(Bx-28,By-24,L.B,gc('B'),gs('B'),unknown==='B')}
+    ${TXT(Cx-33,Cy+20,L.C,gc('C'),gs('C'),unknown==='C')}
+  `);
+}
+
+/* --- 30-60-90 三角定規 ---
+   unknown: 'A'(左下30°) | 'B'(右下90°) | 'C'(右上60°) */
+function svgTri30(unknown,hl=0){
+  // AB=200, BC=115 → tan^-1(115/200)≈30° ✓  tan^-1(200/115)≈60° ✓
+  const Ax=60,Ay=200,Bx=260,By=200,Cx=260,Cy=85;
+  const c='#FF8F00',uc='#E53935',kc='#1A237E';
+  const L={A:'30°',B:'90°',C:'60°'}; L[unknown]='☆';
+  const gc=v=>v===unknown?uc:kc, gs=v=>v===unknown?18:13;
+  return SW(`
+    <polygon points="${Ax},${Ay} ${Bx},${By} ${Cx},${Cy}" fill="${c}44" stroke="${c}" stroke-width="2.5"/>
+    ${RA(Bx-11,By-11)}
+    ${TXT(Ax+35,Ay-16,L.A,gc('A'),gs('A'),unknown==='A')}
+    ${TXT(Bx-28,By-24,L.B,gc('B'),gs('B'),unknown==='B')}
+    ${TXT(Cx-33,Cy+20,L.C,gc('C'),gs('C'),unknown==='C')}
+  `);
+}
+
+/* --- 45-45-90（別向き）左上の45°が unknown --- */
+function svgTri45F(hl=0){
+  const Ax=80,Ay=55,Bx=80,By=205,Cx=230,Cy=205; // 90°左下, 45°右下
+  const c='#42A5F5';
+  return SW(`
+    <polygon points="${Ax},${Ay} ${Bx},${By} ${Cx},${Cy}" fill="${c}44" stroke="${c}" stroke-width="2.5"/>
+    ${RA(Bx,By-11)}
+    ${TXT(Bx+28,By-24,'90°','#1A237E',13)}
+    ${TXT(Cx-33,Cy-18,'45°','#1A237E',13)}
+    ${TXT(Ax+32,Ay+20,'☆','#E53935',20,true)}
+  `);
+}
+
+/* --- 30-60-90（別向き）右下の30°が unknown --- */
+function svgTri30F(hl=0){
+  // 90°左下(A), 60°左上(C), 30°右下(B)
+  // AB=200(水平), AC=115(垂直) → angleB=atan(115/200)≈30° ✓
+  const Ax=80,Ay=200,Bx=280,By=200,Cx=80,Cy=85;
+  const c='#FF8F00';
+  return SW(`
+    <polygon points="${Ax},${Ay} ${Bx},${By} ${Cx},${Cy}" fill="${c}44" stroke="${c}" stroke-width="2.5"/>
+    ${RA(Ax,Ay-11)}
+    ${TXT(Ax+25,Ay-25,'90°','#1A237E',13)}
+    ${TXT(Cx+28,Cy+20,'60°','#1A237E',13)}
+    ${TXT(Bx-38,By-20,'☆','#E53935',20,true)}
+  `);
+}
+
+/* --- 2本の直線が交わる図 ---
+   gpos: 'TR'|'TL'|'BL'|'BR'  gang: 既知角の値
+   upos: unknown の位置        all: 4つ全部表示するか */
+function svgCross(gpos,gang,upos,all=false,hl=0){
+  const cx=VW/2, cy=VH/2+10, L=108;
+  const alpha=(gpos==='TR'||gpos==='BL')?gang:180-gang;
+  const ANGS={TR:alpha,TL:180-alpha,BL:alpha,BR:180-alpha};
+  const d1x=cx-L*Math.cos(d2r(alpha)), d1y=cy+L*Math.sin(d2r(alpha));
+  const d2x=cx+L*Math.cos(d2r(alpha)), d2y=cy-L*Math.sin(d2r(alpha));
+  const lb=52;
+  const LP={
+    TR:[cx+lb*Math.cos(d2r(alpha/2)),     cy-lb*Math.sin(d2r(alpha/2))],
+    TL:[cx+lb*Math.cos(d2r(90+alpha/2)),  cy-lb*Math.sin(d2r(90+alpha/2))],
+    BL:[cx+lb*Math.cos(d2r(180+alpha/2)), cy-lb*Math.sin(d2r(180+alpha/2))],
+    BR:[cx+lb*Math.cos(d2r(270+alpha/2)), cy-lb*Math.sin(d2r(270+alpha/2))],
+  };
+  const ARCS={TR:[0,alpha],TL:[alpha,180],BL:[180,180+alpha],BR:[180+alpha,360]};
+  const [aa1,aa2]=ARCS[gpos];
+  const arcSvg=ARC(cx,cy,30,aa1,aa2,hl>=2?'#FF8F00':'#888',1.5);
+  // 対頂角マップ: all=trueのとき未知角の対頂角も☆にする
+  const VERT={TR:'BL',TL:'BR',BL:'TR',BR:'TL'};
+  const vertU=VERT[upos];
+  let lbs='';
+  const SHOW=all?['TR','TL','BL','BR']:[gpos,upos];
+  for(const pos of SHOW){
+    const[lx,ly]=LP[pos];
+    const isU=pos===upos||(all&&pos===vertU);
+    const isG=pos===gpos||(all&&pos===VERT[gpos]);
+    lbs+=TXT(lx,ly,isU?'☆':`${ANGS[pos]}°`,
+      isU?'#E53935':(hl>=2&&isG?'#FF8F00':'#1A237E'),isU?20:13,isU);
+  }
+  return SW(LN(cx-L,cy,cx+L,cy)+LN(d1x,d1y,d2x,d2y)+arcSvg+lbs);
+}
+
+/* ============================================================
+   三角定規イラスト用ヘルパー関数
+   ============================================================ */
+/* math座標(y上向き)で点を回転 */
+function rotM([px,py],adeg){
+  const a=d2r(adeg),c=Math.cos(a),s=Math.sin(a);
+  return [px*c-py*s, px*s+py*c];
+}
+/* math座標→screen座標 */
+function toS(cx,cy,[mx,my]){ return [cx+mx,cy-my]; }
+
+/* 三角定規の頂点を返す（math座標、基点=頂角頂点=原点）
+   angle=頂角、一辺は0°方向、もう一辺はangle°方向
+   戻り値: [直角頂点のmath座標, 第3頂点のmath座標] */
+function rulerVerts(angle,L=70){
+  const sq3=Math.sqrt(3);
+  if(angle===45) return [[L,0],[L,L]];       // RA at (L,0), 45° at (L,L)
+  if(angle===30) return [[L*sq3,0],[L*sq3,L]]; // RA at (L√3,0), 60° at (L√3,L)
+  if(angle===60) return [[L,0],[L,L*sq3]];     // RA at (L,0), 30° at (L,L√3)
+  if(angle===90) return [[L,0],[0,L]];         // 45° at (L,0) and (0,L)
+  return [[L,0],[L*Math.tan(d2r(angle)),L]];
+}
+/* 左右反転版（直線の左側に置く三角定規用） */
+function rulerVertsL(angle,L=70){
+  return rulerVerts(angle,L).map(([x,y])=>[-x,y]);
+}
+
+/* 直角マーク（Oから見てA方向とB方向にL字を描く） */
+function raAt(Ox,Oy,Ax,Ay,Bx,By,s=9){
+  const da=Math.sqrt((Ax-Ox)**2+(Ay-Oy)**2);
+  const db=Math.sqrt((Bx-Ox)**2+(By-Oy)**2);
+  if(da<.01||db<.01) return '';
+  const u1x=(Ax-Ox)/da*s,u1y=(Ay-Oy)/da*s;
+  const u2x=(Bx-Ox)/db*s,u2y=(By-Oy)/db*s;
+  return `<path d="M ${Ox+u1x},${Oy+u1y} L ${Ox+u1x+u2x},${Oy+u1y+u2y} L ${Ox+u2x},${Oy+u2y}" fill="none" stroke="#555" stroke-width="1.5"/>`;
+}
+
+/* --- 2枚の三角定規の組み合わせ（本物の定規イラスト） --- */
+function svgFan2(a1,a2,hl=0){
+  const cx=165,cy=207,L=70,total=a1+a2;
+  const c1='#42A5F5',c2=(a2===30||a2===60)?'#FF8F00':'#43A047';
+  // 定規1 (a1): 0°〜a1° 方向
+  const v1=rulerVerts(a1,L);
+  const [R1x,R1y]=toS(cx,cy,v1[0]);
+  const [T1x,T1y]=toS(cx,cy,v1[1]);
+  // 定規2 (a2): a1°〜total° 方向（a1°だけ回転）
+  const v2=rulerVerts(a2,L);
+  const r2a=rotM(v2[0],a1), r2b=rotM(v2[1],a1);
+  const [R2x,R2y]=toS(cx,cy,r2a);
+  const [T2x,T2y]=toS(cx,cy,r2b);
+  // 直角マーク
+  const ra1=a1===90?raAt(cx,cy,R1x,R1y,T1x,T1y):raAt(R1x,R1y,cx,cy,T1x,T1y);
+  const ra2=a2===90?raAt(cx,cy,R2x,R2y,T2x,T2y):raAt(R2x,R2y,cx,cy,T2x,T2y);
+  // 角度ラベル（各定規の中心付近）
+  const [l1x,l1y]=toS(cx,cy,rotM([L*.4,L*.18],a1/2));
+  const [l2x,l2y]=toS(cx,cy,rotM([L*.4,L*.18],a1+a2/2));
+  // ☆弧とラベル
+  const starArc=ARC(cx,cy,L+16,0,total,'#E53935',2,'5,3');
+  let [sx,sy]=toS(cx,cy,rotM([L+40,0],total/2));
+  sx=Math.max(22,Math.min(VW-22,sx)); sy=Math.max(14,Math.min(VH-14,sy));
+  return SW(`
+    ${LN(cx-28,cy,cx+L*2,cy,'#888',1.5)}
+    <polygon points="${cx},${cy} ${R1x},${R1y} ${T1x},${T1y}" fill="${c1}44" stroke="${c1}" stroke-width="2.5"/>
+    <polygon points="${cx},${cy} ${R2x},${R2y} ${T2x},${T2y}" fill="${c2}44" stroke="${c2}" stroke-width="2.5"/>
+    ${ra1}${ra2}
+    ${TXT(l1x,l1y,`${a1}°`,c1==='#42A5F5'?'#1565C0':'#E65100',12,true)}
+    ${TXT(l2x,l2y,`${a2}°`,c2==='#FF8F00'?'#E65100':c2==='#43A047'?'#2E7D32':'#1565C0',12,true)}
+    ${starArc}${TXT(sx,sy,'☆','#E53935',22,true)}
+  `);
+}
+
+/* --- 3枚の三角定規の組み合わせ（本物の定規イラスト） --- */
+function svgFan3(a1,a2,a3,hl=0){
+  const cx=180,cy=207,L=62;
+  const COLS=['#42A5F5','#FF8F00','#43A047'];
+  const angs=[a1,a2,a3]; let run=0,parts='';
+  parts+=LN(cx-25,cy,cx+L*2,cy,'#888',1.5);
+  angs.forEach((a,i)=>{
+    const v=rulerVerts(a,L);
+    const rm0=rotM(v[0],run), rm1=rotM(v[1],run);
+    const [Rx,Ry]=toS(cx,cy,rm0);
+    const [Tx,Ty]=toS(cx,cy,rm1);
+    const c=COLS[i];
+    parts+=`<polygon points="${cx},${cy} ${Rx},${Ry} ${Tx},${Ty}" fill="${c}44" stroke="${c}" stroke-width="2.5"/>`;
+    parts+=(a===90)?raAt(cx,cy,Rx,Ry,Tx,Ty):raAt(Rx,Ry,cx,cy,Tx,Ty);
+    const [lx,ly]=toS(cx,cy,rotM([L*.4,L*.18],run+a/2));
+    const lc=i===0?'#1565C0':i===1?'#E65100':'#2E7D32';
+    parts+=TXT(lx,ly,`${a}°`,lc,12,true);
+    run+=a;
+  });
+  const total=run;
+  parts+=ARC(cx,cy,L+16,0,total,'#E53935',2,'5,3');
+  let [sx,sy]=toS(cx,cy,rotM([L+40,0],total/2));
+  sx=Math.max(22,Math.min(VW-22,sx)); sy=Math.max(14,Math.min(VH-14,sy));
+  parts+=TXT(sx,sy,'☆','#E53935',22,true);
+  return SW(parts);
+}
+
+/* --- 直線の上に2枚の三角定規（三角定規イラスト版） ---
+   a1=左の定規の角、a2=右の定規の角、☆=180-a1-a2 */
+function svgRulersOnLine(a1,a2,hl=0){
+  const cx=178,cy=200,L=64,unknown=180-a1-a2;
+  const c1=(a1===45||a1===90)?'#42A5F5':'#FF8F00';
+  const c2=(a2===45||a2===90)?'#42A5F5':'#FF8F00';
+  // 左の定規（反転）: 一辺180°方向、一辺(180-a1)°方向
+  const vL=rulerVertsL(a1,L);
+  const [LRx,LRy]=[cx+vL[0][0], cy-vL[0][1]];
+  const [LTx,LTy]=[cx+vL[1][0], cy-vL[1][1]];
+  // 右の定規: 一辺0°方向、一辺a2°方向
+  const vR=rulerVerts(a2,L);
+  const [RRx,RRy]=[cx+vR[0][0], cy-vR[0][1]];
+  const [RTx,RTy]=[cx+vR[1][0], cy-vR[1][1]];
+  // 直角マーク
+  const raL=(a1===90)?raAt(cx,cy,LRx,LRy,LTx,LTy):raAt(LRx,LRy,cx,cy,LTx,LTy);
+  const raR=(a2===90)?raAt(cx,cy,RRx,RRy,RTx,RTy):raAt(RRx,RRy,cx,cy,RTx,RTy);
+  // ラベル位置
+  const ll1x=cx+L*.48*Math.cos(d2r(180-a1/2)), ll1y=cy-L*.48*Math.sin(d2r(180-a1/2));
+  const ll2x=cx+L*.48*Math.cos(d2r(a2/2)),     ll2y=cy-L*.48*Math.sin(d2r(a2/2));
+  const midDir=a2+unknown/2;
+  const [slx,sly]=[cx+L*.7*Math.cos(d2r(midDir)), cy-L*.7*Math.sin(d2r(midDir))];
+  // ☆弧 (a2°から(180-a1)°まで)
+  const starArc=ARC(cx,cy,L+15,a2,180-a1,'#E53935',2,'5,3');
+  return SW(`
+    ${LN(cx-L*1.9,cy,cx+L*1.9,cy,'#555',2.5)}
+    <polygon points="${cx},${cy} ${LRx},${LRy} ${LTx},${LTy}" fill="${c1}44" stroke="${c1}" stroke-width="2.5"/>
+    <polygon points="${cx},${cy} ${RRx},${RRy} ${RTx},${RTy}" fill="${c2}44" stroke="${c2}" stroke-width="2.5"/>
+    ${raL}${raR}
+    ${TXT(ll1x,ll1y,`${a1}°`,c1==='#42A5F5'?'#1565C0':'#E65100',12,true)}
+    ${TXT(ll2x,ll2y,`${a2}°`,c2==='#42A5F5'?'#1565C0':'#E65100',12,true)}
+    ${starArc}${TXT(slx,sly,'☆','#E53935',20,true)}
+  `);
+}
+
+/* --- 直線上の三角定規 (type:'45'|'30', onAngle: 直線上の角度) --- */
+function svgTriOnLine(type,onAngle,hl=0){
+  const lineY=196,ox=155;
+  const col=type==='45'?'#42A5F5':'#FF8F00';
+  let rw,rh;
+  if(type==='45')  { rw=145; rh=145; }
+  else if(onAngle===30) { rw=170; rh=98; }   // tan30°×170≈98
+  else              { rw=100; rh=173; }   // tan60°×100≈173
+  const O=[ox,lineY],R=[ox+rw,lineY],Top=[ox+rw,lineY-rh];
+  // ☆弧（直線の左側）
+  const starPath=`<path d="M ${ox-34},${lineY} A 34,34 0 0,1 ${ox+34*Math.cos(d2r(180-onAngle))},${lineY-34*Math.sin(d2r(onAngle))}" fill="none" stroke="#E53935" stroke-width="2"/>`;
+  return SW(`
+    ${LN(18,lineY,VW-18,lineY,'#555',2.5)}
+    <polygon points="${O} ${R} ${Top}" fill="${col}44" stroke="${col}" stroke-width="2.5"/>
+    ${RA(R[0]-11,R[1]-11)}
+    ${TXT(ox+38,lineY-23,`${onAngle}°`,'#1A237E',13)}
+    ${starPath}
+    ${TXT(ox-52,lineY-36,'☆','#E53935',22,true)}
+  `);
+}
+
+/* --- 直線から1本の線（直線上の補角） --- */
+function svgLineFS(angle,hl=0){
+  const cx=180,cy=200,r=88;
+  const stemX=cx+r*Math.cos(d2r(angle)), stemY=cy-r*Math.sin(d2r(angle));
+  const lp_r=[cx+52*Math.cos(d2r(angle/2)),             cy-52*Math.sin(d2r(angle/2))];
+  const lp_l=[cx+52*Math.cos(d2r(angle+(180-angle)/2)), cy-52*Math.sin(d2r(angle+(180-angle)/2))];
+  return SW(`
+    ${LN(cx-r-18,cy,cx+r+18,cy,'#555',2.5)}
+    ${LN(cx,cy,stemX,stemY,'#777',2)}
+    ${SEC(cx,cy,72,0,angle,'#FF8F0044','#FF8F00',2)}
+    ${SEC(cx,cy,72,angle,180,'#FF572244','#E53935',2.5)}
+    ${TXT(lp_r[0],lp_r[1],`${angle}°`,'#E65100',14,true)}
+    ${TXT(lp_l[0],lp_l[1],'☆','#E53935',20,true)}
+  `);
+}
+
+/* --- 直線から2本の線（直線上の角の和）
+   a1=左の角, a2=右の角, ☆=180-a1-a2（中央） --- */
+function svgTwoFS(a1,a2,hl=0){
+  const cx=180,cy=200,r=90,unknown=180-a1-a2;
+  const lp_r=[cx+62*Math.cos(d2r(a2/2)),             cy-62*Math.sin(d2r(a2/2))];
+  const lp_m=[cx+62*Math.cos(d2r(a2+unknown/2)),     cy-62*Math.sin(d2r(a2+unknown/2))];
+  const lp_l=[cx+62*Math.cos(d2r(180-a1/2)),         cy-62*Math.sin(d2r(180-a1/2))];
+  return SW(`
+    ${LN(cx-r-18,cy,cx+r+18,cy,'#555',2.5)}
+    ${SEC(cx,cy,r,0,a2,'#FF8F0044','#FF8F00',2)}
+    ${SEC(cx,cy,r,a2,180-a1,'#FF572244','#E53935',2.5)}
+    ${SEC(cx,cy,r,180-a1,180,'#42A5F544','#42A5F5',2)}
+    ${RAD(cx,cy,a2,r,'#FF8F00',2)}
+    ${RAD(cx,cy,180-a1,r,'#42A5F5',2)}
+    ${TXT(lp_r[0],lp_r[1],`${a2}°`,'#E65100',14,true)}
+    ${TXT(lp_m[0],lp_m[1],'☆','#E53935',20,true)}
+    ${TXT(lp_l[0],lp_l[1],`${a1}°`,'#1565C0',14,true)}
+  `);
+}
+
+/* --- 3本の直線が1点で交わる
+   a1,a2: 2つの既知角, a3=180-a1-a2 が unknown --- */
+function svgThreeLines(a1,a2,hl=0){
+  const cx=VW/2, cy=VH/2+5, L=100, a3=180-a1-a2;
+  const dirs=[0,a1,a1+a2]; let parts='';
+  dirs.forEach(d=>parts+=LN(
+    cx-L*Math.cos(d2r(d)),cy+L*Math.sin(d2r(d)),
+    cx+L*Math.cos(d2r(d)),cy-L*Math.sin(d2r(d))));
+  const segs=[
+    {s:0,e:a1,lbl:`${a1}°`,c:'#1976D2'},
+    {s:a1,e:a1+a2,lbl:`${a2}°`,c:'#FF8F00'},
+    {s:a1+a2,e:180,lbl:'☆',c:'#E53935'},
+    {s:180,e:180+a1,lbl:`${a1}°`,c:'#1976D2'},
+    {s:180+a1,e:180+a1+a2,lbl:`${a2}°`,c:'#FF8F00'},
+    {s:180+a1+a2,e:360,lbl:'☆',c:'#E53935'},
+  ];
+  const lb=57;
+  segs.forEach(sg=>{
+    parts+=ARC(cx,cy,30,sg.s,sg.e,sg.c,sg.lbl==='☆'?2:1.5);
+    const mid=(sg.s+sg.e)/2;
+    const lx=cx+lb*Math.cos(d2r(mid)), ly=cy-lb*Math.sin(d2r(mid));
+    const isU=sg.lbl==='☆';
+    parts+=TXT(lx,ly,sg.lbl,sg.c,isU?20:13,isU);
+  });
+  return SW(parts);
+}
+
+/* --- 360° − 1角度（円グラフ型） --- */
+function svgCircle1(taken,hl=0){
+  const cx=VW/2,cy=VH/2+5,r=85,unknown=360-taken;
+  const lpT=[cx+(r*.55)*Math.cos(d2r(taken/2)),         cy-(r*.55)*Math.sin(d2r(taken/2))];
+  const lpU=[cx+(r*.55)*Math.cos(d2r(taken+unknown/2)), cy-(r*.55)*Math.sin(d2r(taken+unknown/2))];
+  return SW(`
+    ${SEC(cx,cy,r,0,taken,'#FF8F0099','#FF8F00',2)}
+    ${SEC(cx,cy,r,taken,360,'#42A5F544','#1976D2',2)}
+    ${RAD(cx,cy,0,r,'#888',1.5)}${RAD(cx,cy,taken,r,'#888',1.5)}
+    ${TXT(lpT[0],lpT[1],`${taken}°`,'#E65100',14,true)}
+    ${TXT(lpU[0],lpU[1],'☆','#E53935',20,true)}
+    ${TXT(cx,cy-r-16,'1周 ＝ 360°','#1A237E',12)}
+  `);
+}
+
+/* --- 360° − 2角度（円グラフ型） --- */
+function svgCircle2(a1,a2,hl=0){
+  const cx=VW/2,cy=VH/2+5,r=85,unknown=360-a1-a2;
+  const lp1=[cx+(r*.52)*Math.cos(d2r(a1/2)),         cy-(r*.52)*Math.sin(d2r(a1/2))];
+  const lp2=[cx+(r*.52)*Math.cos(d2r(a1+a2/2)),      cy-(r*.52)*Math.sin(d2r(a1+a2/2))];
+  const lpU=[cx+(r*.52)*Math.cos(d2r(a1+a2+unknown/2)),cy-(r*.52)*Math.sin(d2r(a1+a2+unknown/2))];
+  return SW(`
+    ${SEC(cx,cy,r,0,a1,'#FF8F0099','#FF8F00',2)}
+    ${SEC(cx,cy,r,a1,a1+a2,'#FF572266','#FF5722',2)}
+    ${SEC(cx,cy,r,a1+a2,360,'#42A5F544','#1976D2',2)}
+    ${RAD(cx,cy,0,r,'#888',1.5)}${RAD(cx,cy,a1,r,'#888',1.5)}${RAD(cx,cy,a1+a2,r,'#888',1.5)}
+    ${TXT(lp1[0],lp1[1],`${a1}°`,'#E65100',13,true)}
+    ${TXT(lp2[0],lp2[1],`${a2}°`,'#C62828',13,true)}
+    ${TXT(lpU[0],lpU[1],'☆','#E53935',20,true)}
+    ${TXT(cx,cy-r-16,'1周 ＝ 360°','#1A237E',12)}
+  `);
+}
+
+/* --- 180° + α --- */
+function svgHalfPlus(add,hl=0){
+  const cx=VW/2,cy=VH/2+5,r=85,total=180+add;
+  const lp180=[cx,cy-r*.5];
+  const lpA=[cx+(r*.55)*Math.cos(d2r(180+add/2)),cy-(r*.55)*Math.sin(d2r(180+add/2))];
+  let sx=cx+(r+40)*Math.cos(d2r(total/2)), sy=cy-(r+40)*Math.sin(d2r(total/2));
+  sx=Math.max(22,Math.min(VW-22,sx)); sy=Math.max(14,Math.min(VH-14,sy));
+  return SW(`
+    ${SEC(cx,cy,r,0,180,'#42A5F533','#1976D2',2)}
+    ${SEC(cx,cy,r,180,total,'#FF8F0099','#FF8F00',2)}
+    ${RAD(cx,cy,0,r,'#888',1.5)}${RAD(cx,cy,180,r,'#888',1.5)}${RAD(cx,cy,total,r,'#888',1.5)}
+    ${TXT(lp180[0],lp180[1],'180°','#1565C0',13)}
+    ${TXT(lpA[0],lpA[1],`${add}°`,'#E65100',13,true)}
+    ${ARC(cx,cy,r+14,0,total,'#E53935',2,'5,3')}
+    ${TXT(sx,sy,'☆','#E53935',22,true)}
+    ${TXT(cx,cy-r-16,'直線＋追加の角','#1A237E',11)}
+  `);
+}
+
+/* --- 270° − α --- */
+function svgThreeQMinus(sub,hl=0){
+  const cx=VW/2-8,cy=VH/2+8,r=82,result=270-sub;
+  const lpS=[cx+(r*.58)*Math.cos(d2r(result+sub/2)),cy-(r*.58)*Math.sin(d2r(result+sub/2))];
+  let rx=cx+(r*.58)*Math.cos(d2r(result/2)), ry=cy-(r*.58)*Math.sin(d2r(result/2));
+  return SW(`
+    ${SEC(cx,cy,r,0,270,'#42A5F533','#1976D2',2)}
+    ${SEC(cx,cy,r,result,270,'#FF8F0099','#FF8F00',2)}
+    ${RAD(cx,cy,0,r,'#888',1.5)}${RAD(cx,cy,270,r,'#888',1.5)}${RAD(cx,cy,result,r,'#888',1.5)}
+    ${TXT(lpS[0],lpS[1],`${sub}°`,'#E65100',13,true)}
+    ${ARC(cx,cy,r+14,0,result,'#E53935',2,'5,3')}
+    ${TXT(rx,ry,'☆','#E53935',20,true)}
+    ${TXT(cx,cy-r-16,'270°ーα','#1A237E',11)}
+  `);
+}
+
+/* --- SVGディスパッチャ --- */
+const SVGMAP={
+  tri45:       ({u},hl)=>svgTri45(u,hl),
+  tri30:       ({u},hl)=>svgTri30(u,hl),
+  tri45F:      (_,hl) =>svgTri45F(hl),
+  tri30F:      (_,hl) =>svgTri30F(hl),
+  cross:       ({gpos,gang,upos,all},hl)=>svgCross(gpos,gang,upos,all,hl),
+  fan2:        ({a1,a2},hl)    =>svgFan2(a1,a2,hl),
+  fan3:        ({a1,a2,a3},hl) =>svgFan3(a1,a2,a3,hl),
+  triOnLine:   ({type,angle},hl)=>svgTriOnLine(type,angle,hl),
+  lineFS:      ({angle},hl)    =>svgLineFS(angle,hl),
+  twoFS:       ({a1,a2},hl)    =>svgTwoFS(a1,a2,hl),
+  rulersOnLine:({a1,a2},hl)    =>svgRulersOnLine(a1,a2,hl),
+  threeLn:     ({a1,a2},hl)    =>svgThreeLines(a1,a2,hl),
+  circ1:       ({taken},hl)    =>svgCircle1(taken,hl),
+  circ2:       ({a1,a2},hl)    =>svgCircle2(a1,a2,hl),
+  halfP:       ({add},hl)      =>svgHalfPlus(add,hl),
+  threeQ:      ({sub},hl)      =>svgThreeQMinus(sub,hl),
+};
+function getSVG(p,hl=0){
+  const fn=SVGMAP[p.svgType];
+  return fn ? fn(p.svgArgs,hl) : SW(TXT(180,120,'図なし'));
+}
+
+/* ============================================================
+   問題バンク
+   ============================================================ */
+/* ヘルパー: 問題オブジェクト生成 */
+const P=(id,diff,type,topics,q,ans,wr,hints,exp,svgType,svgArgs)=>
+  ({id,diff,type,topics,q,ans,wr,hints,exp,svgType,svgArgs});
+
+/* ---- かんたん：三角定規 (8問) ---- */
+const BANK_TE=[
+  P('TE1','easy','triangle',['triangle_45'],
+    '45°・45°・90°の三角定規があります。☆の角度は何度ですか？',
+    45,[90,30,60],
+    ['この三角定規の角は45°・45°・90°の3つです。',
+     '右下の角が90°（直角）です。残り2つは同じ大きさの角です。',
+     '三角形の角の和は180°。\n90° ＋ 45° ＋ ☆ ＝ 180°\n☆ ＝ 180° ー 90° ー 45° ＝ ？'],
+    '45°・45°・90°の三角定規なので ☆ ＝ 45° です。\n確かめ：90° ＋ 45° ＋ 45° ＝ 180° ✓',
+    'tri45',{u:'A'}),
+  P('TE2','easy','triangle',['triangle_45'],
+    '45°・45°・90°の三角定規の直角（☆）は何度ですか？',
+    90,[45,135,180],
+    ['直角とは、正方形のかどと同じ大きさの角です。',
+     '直角マーク（□）が右下のかどについています。',
+     '45° ＋ 45° ＋ ☆ ＝ 180°\n☆ ＝ 180° ー 45° ー 45° ＝ ？'],
+    '直角は90°です。45° ＋ 45° ＋ 90° ＝ 180° ✓',
+    'tri45',{u:'B'}),
+  P('TE3','easy','triangle',['triangle_45'],
+    '45°・45°・90°の三角定規の右上の角（☆）は何度ですか？',
+    45,[90,30,60],
+    ['この三角定規は2つの等しい角を持ちます。',
+     '左下が45°、右下が90°（直角）です。',
+     '90° ＋ 45° ＋ ☆ ＝ 180°\n☆ ＝ 180° ー 90° ー 45° ＝ ？'],
+    '☆ ＝ 180° ー 90° ー 45° ＝ 45° です。',
+    'tri45',{u:'C'}),
+  P('TE4','easy','triangle',['triangle_30'],
+    '30°・60°・90°の三角定規の一番小さい角（☆）は何度ですか？',
+    30,[60,45,90],
+    ['この三角定規の角は30°・60°・90°の3つです。',
+     '右下に直角（90°）、右上に60°の角があります。残りは？',
+     '90° ＋ 60° ＋ ☆ ＝ 180°\n☆ ＝ 180° ー 90° ー 60° ＝ ？'],
+    '☆ ＝ 180° ー 90° ー 60° ＝ 30° です。\n30° ＋ 60° ＋ 90° ＝ 180° ✓',
+    'tri30',{u:'A'}),
+  P('TE5','easy','triangle',['triangle_30'],
+    '30°・60°・90°の三角定規の直角（☆）は何度ですか？',
+    90,[60,30,45],
+    ['直角マーク（□）がついているかどが直角です。',
+     'この三角定規には30°と60°の角があります。',
+     '30° ＋ 60° ＋ ☆ ＝ 180°\n☆ ＝ 180° ー 30° ー 60° ＝ ？'],
+    '☆ ＝ 90° です。30° ＋ 60° ＋ 90° ＝ 180° ✓',
+    'tri30',{u:'B'}),
+  P('TE6','easy','triangle',['triangle_30'],
+    '30°・60°・90°の三角定規の☆の角度は何度ですか？',
+    60,[30,45,90],
+    ['この三角定規の角は30°・60°・90°の3つです。',
+     '左下に30°、右下に直角（90°）があります。',
+     '30° ＋ 90° ＋ ☆ ＝ 180°\n☆ ＝ 180° ー 30° ー 90° ＝ ？'],
+    '☆ ＝ 180° ー 30° ー 90° ＝ 60° です。',
+    'tri30',{u:'C'}),
+  P('TE7','easy','triangle',['triangle_30'],
+    '30°・60°・90°の三角定規を反転させました。右下の角（☆）は何度ですか？',
+    30,[60,45,90],
+    ['向きが変わっても三角定規の角の大きさは変わりません。',
+     '左下が90°（直角）、左上が60°です。',
+     '90° ＋ 60° ＋ ☆ ＝ 180°\n☆ ＝ 180° ー 90° ー 60° ＝ ？'],
+    '向きが変わっても角は変わりません。☆ ＝ 30° です。',
+    'tri30F',{}),
+  P('TE8','easy','triangle',['triangle_45'],
+    '45°・45°・90°の三角定規を別の向きに置きました。左上の角（☆）は何度ですか？',
+    45,[90,30,60],
+    ['向きが変わっても三角定規の角の大きさは変わりません。',
+     '左下が90°（直角）、右下が45°です。',
+     '90° ＋ 45° ＋ ☆ ＝ 180°\n☆ ＝ 180° ー 90° ー 45° ＝ ？'],
+    '向きが変わっても角は変わりません。☆ ＝ 45° です。',
+    'tri45F',{}),
+];
+
+/* ---- かんたん：直線 (5問) ---- */
+const BANK_LE=[
+  P('LE1','easy','lines',['vertical_angles'],
+    '2本の直線が交わっています。☆の角度は何度ですか？',
+    50,[130,90,40],
+    ['向かい合った角を「対頂角」といいます。',
+     '対頂角の大きさは等しいです。☆は50°の角と向かい合っています。',
+     '対頂角は等しいので ☆ ＝ 50° です。'],
+    '対頂角は等しいので ☆ ＝ 50° です。',
+    'cross',{gpos:'TL',gang:50,upos:'BR',all:false}),
+  P('LE2','easy','lines',['supplementary'],
+    '2本の直線が交わっています。☆の角度は何度ですか？',
+    130,[50,90,180],
+    ['直線の上の2つの角を合わせると180°になります。',
+     '50°と☆は直線の上で隣り合っています。',
+     '50° ＋ ☆ ＝ 180°\n☆ ＝ 180° ー 50° ＝ ？'],
+    '直線上の角の和は180°。☆ ＝ 180° ー 50° ＝ 130° です。',
+    'cross',{gpos:'TL',gang:50,upos:'TR',all:false}),
+  P('LE3','easy','lines',['vertical_angles'],
+    '2本の直線が交わっています。☆の角度は何度ですか？',
+    70,[110,90,35],
+    ['向かい合った角（対頂角）は等しいです。',
+     '☆と70°の角は向かい合っています。',
+     '対頂角は等しいので ☆ ＝ 70° です。'],
+    '対頂角は等しいので ☆ ＝ 70° です。',
+    'cross',{gpos:'TL',gang:70,upos:'BR',all:false}),
+  P('LE4','easy','lines',['supplementary'],
+    '2本の直線が交わっています。☆の角度は何度ですか？',
+    110,[70,90,180],
+    ['直線の上の2つの角を合わせると180°になります。',
+     '70°と☆は直線の上で隣り合っています。',
+     '70° ＋ ☆ ＝ 180°\n☆ ＝ 180° ー 70° ＝ ？'],
+    '☆ ＝ 180° ー 70° ＝ 110° です。',
+    'cross',{gpos:'TL',gang:70,upos:'TR',all:false}),
+  P('LE5','easy','lines',['vertical_angles'],
+    '2本の直線が交わっています。☆の角度は何度ですか？',
+    65,[115,90,45],
+    ['対頂角（向かい合った角）は等しいです。',
+     '☆は65°の角と向かい合っています。',
+     '対頂角は等しいので ☆ ＝ 65° です。'],
+    '対頂角は等しいので ☆ ＝ 65° です。',
+    'cross',{gpos:'TL',gang:65,upos:'BR',all:false}),
+];
+
+/* ---- ふつう：三角定規 (7問) ---- */
+const BANK_TN=[
+  P('TN1','normal','triangle',['combined_triangle'],
+    '2枚の三角定規を重ねました。☆の角度は何度ですか？',
+    75,[105,90,60],
+    ['45°・45°・90°と30°・60°・90°の三角定規を使っています。',
+     '☆は45°と30°を合わせた角度です。',
+     '☆ ＝ 45° ＋ 30° ＝ ？'],
+    '☆ ＝ 45° ＋ 30° ＝ 75° です。',
+    'fan2',{a1:45,a2:30}),
+  P('TN2','normal','triangle',['combined_triangle'],
+    '2枚の三角定規を重ねました。☆の角度は何度ですか？',
+    105,[75,90,120],
+    ['45°・45°・90°と30°・60°・90°の三角定規を使っています。',
+     '☆は45°と60°を合わせた角度です。',
+     '☆ ＝ 45° ＋ 60° ＝ ？'],
+    '☆ ＝ 45° ＋ 60° ＝ 105° です。',
+    'fan2',{a1:45,a2:60}),
+  P('TN3','normal','triangle',['combined_triangle'],
+    '2枚の三角定規を重ねました。☆の角度は何度ですか？',
+    90,[60,120,75],
+    ['30°・60°・90°の三角定規を2枚使っています。',
+     '☆は30°と60°を合わせた角度です。',
+     '☆ ＝ 30° ＋ 60° ＝ ？'],
+    '☆ ＝ 30° ＋ 60° ＝ 90° です。直角になりましたね！',
+    'fan2',{a1:30,a2:60}),
+  P('TN4','normal','triangle',['combined_triangle'],
+    '同じ三角定規2枚を重ねました。☆の角度は何度ですか？',
+    120,[60,90,150],
+    ['30°・60°・90°の三角定規を2枚使っています。',
+     '☆は60°と60°を合わせた角度です。',
+     '☆ ＝ 60° ＋ 60° ＝ ？'],
+    '☆ ＝ 60° ＋ 60° ＝ 120° です。',
+    'fan2',{a1:60,a2:60}),
+  P('TN5','normal','triangle',['straight_line','triangle_30'],
+    '三角定規を直線の上に置きました。☆の角度は何度ですか？',
+    150,[30,120,90],
+    ['30°・60°・90°の三角定規を直線の上に置きました。',
+     '30°の角が直線の上にあります。直線の上の角の和は180°です。',
+     '30° ＋ ☆ ＝ 180°\n☆ ＝ 180° ー 30° ＝ ？'],
+    '直線上の角の和は180°。☆ ＝ 180° ー 30° ＝ 150° です。',
+    'triOnLine',{type:'30',angle:30}),
+  P('TN6','normal','triangle',['straight_line','triangle_30'],
+    '三角定規を直線の上に置きました。☆の角度は何度ですか？',
+    120,[60,90,150],
+    ['30°・60°・90°の三角定規を直線の上に置きました。',
+     '60°の角が直線の上にあります。',
+     '60° ＋ ☆ ＝ 180°\n☆ ＝ 180° ー 60° ＝ ？'],
+    '☆ ＝ 180° ー 60° ＝ 120° です。',
+    'triOnLine',{type:'30',angle:60}),
+  P('TN7','normal','triangle',['straight_line','triangle_45'],
+    '三角定規を直線の上に置きました。☆の角度は何度ですか？',
+    135,[45,90,180],
+    ['45°・45°・90°の三角定規を直線の上に置きました。',
+     '45°の角が直線の上にあります。',
+     '45° ＋ ☆ ＝ 180°\n☆ ＝ 180° ー 45° ＝ ？'],
+    '☆ ＝ 180° ー 45° ＝ 135° です。',
+    'triOnLine',{type:'45',angle:45}),
+];
+
+/* ---- ふつう：直線 (7問) ---- */
+const BANK_LN=[
+  P('LN1','normal','lines',['supplementary'],
+    '2本の直線が交わっています。☆の角度は何度ですか？',
+    55,[125,90,35],
+    ['125°と☆は直線の上で隣り合っています。',
+     '直線の上の2つの角を合わせると180°になります。',
+     '125° ＋ ☆ ＝ 180°\n☆ ＝ 180° ー 125° ＝ ？'],
+    '☆ ＝ 180° ー 125° ＝ 55° です。',
+    'cross',{gpos:'TR',gang:125,upos:'TL',all:false}),
+  P('LN2','normal','lines',['supplementary'],
+    '2本の直線が交わっています。☆の角度は何度ですか？',
+    80,[100,90,60],
+    ['100°と☆は直線の上で隣り合っています。',
+     '直線上の角の和は180°です。',
+     '100° ＋ ☆ ＝ 180°\n☆ ＝ 180° ー 100° ＝ ？'],
+    '☆ ＝ 180° ー 100° ＝ 80° です。',
+    'cross',{gpos:'TR',gang:100,upos:'TL',all:false}),
+  P('LN3','normal','lines',['vertical_angles','supplementary'],
+    '2本の直線が交わっています。4つの角が全部見えています。☆の角度は何度ですか？',
+    115,[65,90,180],
+    ['対頂角（向かい合う角）は等しいです。65°の向かいも65°。',
+     '☆と65°は直線の上で隣り合っています。',
+     '65° ＋ ☆ ＝ 180°\n☆ ＝ 180° ー 65° ＝ ？'],
+    '直線上の角の和は180°。☆ ＝ 180° ー 65° ＝ 115° です。',
+    'cross',{gpos:'TL',gang:65,upos:'TR',all:true}),
+  P('LN4','normal','lines',['supplementary'],
+    '直線の上に1本の線が立っています。☆の角度は何度ですか？',
+    130,[50,90,180],
+    ['直線の上の2つの角を合わせると180°になります。',
+     '50°と☆を足すと180°になります。',
+     '50° ＋ ☆ ＝ 180°\n☆ ＝ 180° ー 50° ＝ ？'],
+    '☆ ＝ 180° ー 50° ＝ 130° です。',
+    'lineFS',{angle:50}),
+  P('LN5','normal','lines',['supplementary'],
+    '直線の上に1本の線が立っています。☆の角度は何度ですか？',
+    110,[70,90,180],
+    ['直線の上の2つの角を合わせると180°になります。',
+     '70°と☆を足すと180°になります。',
+     '70° ＋ ☆ ＝ 180°\n☆ ＝ 180° ー 70° ＝ ？'],
+    '☆ ＝ 180° ー 70° ＝ 110° です。',
+    'lineFS',{angle:70}),
+  P('LN6','normal','lines',['supplementary'],
+    '2本の直線が交わっています。☆の角度は何度ですか？',
+    35,[145,90,55],
+    ['145°と☆は直線の上で隣り合っています。',
+     '直線上の角の和は180°です。',
+     '145° ＋ ☆ ＝ 180°\n☆ ＝ 180° ー 145° ＝ ？'],
+    '☆ ＝ 180° ー 145° ＝ 35° です。',
+    'cross',{gpos:'TR',gang:145,upos:'TL',all:false}),
+  P('LN7','normal','lines',['supplementary'],
+    '2本の直線が交わっています。☆の角度は何度ですか？',
+    140,[40,90,180],
+    ['40°と☆は直線の上で隣り合っています。',
+     '直線上の角の和は180°です。',
+     '40° ＋ ☆ ＝ 180°\n☆ ＝ 180° ー 40° ＝ ？'],
+    '☆ ＝ 180° ー 40° ＝ 140° です。',
+    'cross',{gpos:'TR',gang:40,upos:'TL',all:false}),
+];
+
+/* ---- むずかしい：三角定規 (4問) ---- */
+const BANK_TH=[
+  P('TH1','hard','triangle',['combined_triangle'],
+    '2枚の三角定規を組み合わせました。☆の角度は何度ですか？',
+    135,[45,90,180],
+    ['直角（90°）と45°の角を組み合わせています。',
+     '2つの角をたすと☆になります。',
+     '☆ ＝ 90° ＋ 45° ＝ ？'],
+    '☆ ＝ 90° ＋ 45° ＝ 135° です。',
+    'fan2',{a1:90,a2:45}),
+  P('TH2','hard','triangle',['combined_triangle'],
+    '2枚の三角定規を組み合わせました。☆の角度は何度ですか？',
+    150,[60,90,180],
+    ['直角（90°）と60°の角を組み合わせています。',
+     '2つの角をたすと☆になります。',
+     '☆ ＝ 90° ＋ 60° ＝ ？'],
+    '☆ ＝ 90° ＋ 60° ＝ 150° です。',
+    'fan2',{a1:90,a2:60}),
+  P('TH3','hard','triangle',['combined_triangle'],
+    '3枚の三角定規を組み合わせました。☆の角度は何度ですか？',
+    165,[120,135,90],
+    ['45°と60°と60°の3つの角を組み合わせています。',
+     '3つの角を順番にたします。45° ＋ 60° ＝ 105°',
+     '☆ ＝ 45° ＋ 60° ＋ 60° ＝ ？'],
+    '☆ ＝ 45° ＋ 60° ＋ 60° ＝ 165° です。',
+    'fan3',{a1:45,a2:60,a3:60}),
+  P('TH4','hard','triangle',['straight_line','combined_triangle'],
+    '直線の上に2枚の三角定規を置きました。☆の角度は何度ですか？',
+    105,[75,90,135],
+    ['直線の上に45°と30°の角があります。',
+     '直線の上の角の和は180°です。3つの角をたすと180°。',
+     '45° ＋ 30° ＋ ☆ ＝ 180°\n☆ ＝ 180° ー 45° ー 30° ＝ ？'],
+    '☆ ＝ 180° ー 45° ー 30° ＝ 105° です。',
+    'rulersOnLine',{a1:45,a2:30}),
+];
+
+/* ---- むずかしい：直線 (10問) ---- */
+const BANK_LH=[
+  P('LH1','hard','lines',['180_sum','multi_angle'],
+    '直線の上に2本の線が立っています。☆の角度は何度ですか？',
+    65,[115,90,50],
+    ['直線の上の全ての角を足すと180°になります。',
+     '70°・☆・45°の3つを合わせると180°です。',
+     '70° ＋ ☆ ＋ 45° ＝ 180°\n☆ ＝ 180° ー 70° ー 45° ＝ ？'],
+    '☆ ＝ 180° ー 70° ー 45° ＝ 65° です。',
+    'twoFS',{a1:70,a2:45}),
+  P('LH2','hard','lines',['180_sum','multi_angle'],
+    '直線の上に2本の線が立っています。☆の角度は何度ですか？',
+    40,[120,90,50],
+    ['直線の上の全ての角を足すと180°になります。',
+     '80°・☆・60°の3つを合わせると180°です。',
+     '80° ＋ ☆ ＋ 60° ＝ 180°\n☆ ＝ 180° ー 80° ー 60° ＝ ？'],
+    '☆ ＝ 180° ー 80° ー 60° ＝ 40° です。',
+    'twoFS',{a1:80,a2:60}),
+  P('LH3','hard','lines',['180_sum','multi_angle'],
+    '直線の上に2本の線が立っています。☆の角度は何度ですか？',
+    70,[110,90,50],
+    ['直線の上の全ての角を足すと180°になります。',
+     '80°・☆・30°の3つを合わせると180°です。',
+     '80° ＋ ☆ ＋ 30° ＝ 180°\n☆ ＝ 180° ー 80° ー 30° ＝ ？'],
+    '☆ ＝ 180° ー 80° ー 30° ＝ 70° です。',
+    'twoFS',{a1:80,a2:30}),
+  P('LH4','hard','lines',['180_sum','multi_angle'],
+    '直線の上に2本の線が立っています。☆の角度は何度ですか？',
+    50,[75,90,55],
+    ['直線の上の全ての角を足すと180°になります。',
+     '75°・☆・55°の3つを合わせると180°です。',
+     '75° ＋ ☆ ＋ 55° ＝ 180°\n☆ ＝ 180° ー 75° ー 55° ＝ ？'],
+    '☆ ＝ 180° ー 75° ー 55° ＝ 50° です。',
+    'twoFS',{a1:75,a2:55}),
+  P('LH5','hard','lines',['360_sum','three_lines'],
+    '3本の直線が1点で交わっています。☆の角度は何度ですか？',
+    45,[75,60,90],
+    ['3本の直線が交わると6つの角ができます。向かい合う角（対頂角）は等しいです。',
+     '3本の直線で上半分の角の和は180°になります。',
+     '60° ＋ 75° ＋ ☆ ＝ 180°\n☆ ＝ 180° ー 60° ー 75° ＝ ？'],
+    '直線の上半分の3つの角の和は180°。\n☆ ＝ 180° ー 60° ー 75° ＝ 45° です。',
+    'threeLn',{a1:60,a2:75}),
+  P('LH6','hard','lines',['360_sum','three_lines'],
+    '3本の直線が1点で交わっています。☆の角度は何度ですか？',
+    60,[40,80,90],
+    ['3本の直線が交わると6つの角ができます。',
+     '上半分の3つの角の和は180°です。',
+     '40° ＋ 80° ＋ ☆ ＝ 180°\n☆ ＝ 180° ー 40° ー 80° ＝ ？'],
+    '☆ ＝ 180° ー 40° ー 80° ＝ 60° です。',
+    'threeLn',{a1:40,a2:80}),
+  P('LH7','hard','lines',['360_sum','three_lines'],
+    '3本の直線が1点で交わっています。☆の角度は何度ですか？',
+    55,[50,75,90],
+    ['3本の直線の上半分は3つの角になります。',
+     '50° ＋ 75° ＋ ☆ ＝ 180° となります。',
+     '☆ ＝ 180° ー 50° ー 75° ＝ ？'],
+    '☆ ＝ 180° ー 50° ー 75° ＝ 55° です。',
+    'threeLn',{a1:50,a2:75}),
+  P('LH8','hard','lines',['multi_step','supplementary'],
+    '2本の直線が交わっています。55°の位置から見て☆の角度は何度ですか？',
+    125,[55,90,180],
+    ['2本の直線が交わると4つの角ができます。',
+     '55°と☆は同じ側の直線の上にある隣り合った角です。',
+     '55° ＋ ☆ ＝ 180°\n☆ ＝ 180° ー 55° ＝ ？'],
+    '直線上の角の和は180°。☆ ＝ 180° ー 55° ＝ 125° です。',
+    'cross',{gpos:'TR',gang:55,upos:'BR',all:false}),
+  P('LH9','hard','lines',['multi_step','supplementary'],
+    '2本の直線が交わっています。☆の角度は何度ですか？',
+    110,[70,90,180],
+    ['直線の上の角の和は180°です。',
+     '70°と☆は隣り合っています（直線の上下どちらにある？）',
+     '70° ＋ ☆ ＝ 180°\n☆ ＝ 180° ー 70° ＝ ？'],
+    '直線の下側でも角の和は180°。☆ ＝ 180° ー 70° ＝ 110° です。',
+    'cross',{gpos:'TR',gang:70,upos:'BR',all:false}),
+  P('LH10','hard','lines',['multi_step','supplementary'],
+    '2本の直線が交わっています。☆の角度は何度ですか？',
+    145,[35,90,180],
+    ['直線上の角の和は180°です。',
+     '35°と☆は直線の上で隣り合っています。',
+     '35° ＋ ☆ ＝ 180°\n☆ ＝ 180° ー 35° ＝ ？'],
+    '☆ ＝ 180° ー 35° ＝ 145° です。',
+    'cross',{gpos:'TR',gang:35,upos:'TL',all:false}),
+];
+
+/* ---- 鬼：専用問題 (10問) ---- */
+const BANK_ONI=[
+  P('O1','oni','triangle',['360_sum','triangle_45'],
+    '360°から三角定規の45°を引いた角度は何度ですか？',
+    315,[45,270,300],
+    ['1周（360°）から45°を引きます。',
+     '「1周は360°」を使います。',
+     '☆ ＝ 360° ー 45° ＝ ？'],
+    '☆ ＝ 360° ー 45° ＝ 315° です。\n1周（360°）から45°を取り除いた残りの角度です。',
+    'circ1',{taken:45}),
+  P('O2','oni','triangle',['360_sum','triangle_30'],
+    '360°から三角定規の60°を引いた角度は何度ですか？',
+    300,[60,240,360],
+    ['1周（360°）から60°を引きます。',
+     '「1周は360°」を使います。',
+     '☆ ＝ 360° ー 60° ＝ ？'],
+    '☆ ＝ 360° ー 60° ＝ 300° です。',
+    'circ1',{taken:60}),
+  P('O3','oni','triangle',['180_plus','triangle_45'],
+    '直線（180°）に三角定規の45°を足した角度は何度ですか？',
+    225,[45,135,270],
+    ['直線の角度は180°です。これに45°を足します。',
+     '「直線 ＋ 追加の角」を計算します。',
+     '☆ ＝ 180° ＋ 45° ＝ ？'],
+    '☆ ＝ 180° ＋ 45° ＝ 225° です。\n直線（180°）を超えた角度です。',
+    'halfP',{add:45}),
+  P('O4','oni','triangle',['180_plus','triangle_30'],
+    '直線（180°）に三角定規の30°を足した角度は何度ですか？',
+    210,[30,150,270],
+    ['直線の角度は180°です。これに30°を足します。',
+     '☆ ＝ 180° ＋ 30° ＝ ？',
+     'ヒント3まで使ってしまいました。もう少し考えてみよう！'],
+    '☆ ＝ 180° ＋ 30° ＝ 210° です。',
+    'halfP',{add:30}),
+  P('O5','oni','triangle',['270_minus','triangle_30'],
+    '270°から三角定規の30°を引いた角度は何度ですか？',
+    240,[30,270,300],
+    ['270°は直角を3つ合わせた角度（3/4回転）です。',
+     '270°から30°を引きます。',
+     '☆ ＝ 270° ー 30° ＝ ？'],
+    '☆ ＝ 270° ー 30° ＝ 240° です。',
+    'threeQ',{sub:30}),
+  P('O6','oni','triangle',['360_sum','triangle_30','triangle_45'],
+    '三角定規の60°と45°を使います。360°からこの2つを引いた角度は何度ですか？',
+    255,[105,300,360],
+    ['360°から2つの角を引きます。',
+     'まず 60° ＋ 45° ＝ 105° を計算します。',
+     '☆ ＝ 360° ー 60° ー 45° ＝ 360° ー 105° ＝ ？'],
+    '☆ ＝ 360° ー 60° ー 45° ＝ 255° です。',
+    'circ2',{a1:60,a2:45}),
+  P('O7','oni','triangle',['360_sum','triangle_45'],
+    '三角定規の45°と45°を使います。360°からこの2つを引いた角度は何度ですか？',
+    270,[90,315,360],
+    ['360°から45°を2回引きます。',
+     '45° ＋ 45° ＝ 90° を使います。',
+     '☆ ＝ 360° ー 45° ー 45° ＝ 360° ー 90° ＝ ？'],
+    '☆ ＝ 360° ー 90° ＝ 270° です。',
+    'circ2',{a1:45,a2:45}),
+  P('O8','oni','lines',['360_sum','three_lines'],
+    '3本の直線が1点で交わっています。50°と80°が分かっています。☆の角度は何度ですか？',
+    50,[80,100,130],
+    ['3本の直線が交わると6つの角ができます。向かい合う角（対頂角）は等しい。',
+     '上半分の3つの角を足すと180°になります。',
+     '50° ＋ 80° ＋ ☆ ＝ 180°\n☆ ＝ 180° ー 50° ー 80° ＝ ？'],
+    '上半分の角の和が180°なので\n☆ ＝ 180° ー 50° ー 80° ＝ 50° です。',
+    'threeLn',{a1:50,a2:80}),
+  P('O9','oni','triangle',['combined_triangle'],
+    '3枚の三角定規を組み合わせました。☆の角度は何度ですか？',
+    135,[45,90,165],
+    ['30°・45°・60°の3つの角を組み合わせています。',
+     '3つの角を順番に足します。30° ＋ 45° ＝ 75°',
+     '☆ ＝ 30° ＋ 45° ＋ 60° ＝ ？'],
+    '☆ ＝ 30° ＋ 45° ＋ 60° ＝ 135° です。',
+    'fan3',{a1:30,a2:45,a3:60}),
+  P('O10','oni','triangle',['360_sum','triangle_30'],
+    '三角定規の30°と60°を使います。360°からこの2つを引いた角度は何度ですか？',
+    270,[90,300,330],
+    ['360°から2つの角を引きます。',
+     '30° ＋ 60° ＝ 90° を計算します。',
+     '☆ ＝ 360° ー 30° ー 60° ＝ 360° ー 90° ＝ ？'],
+    '☆ ＝ 360° ー 90° ＝ 270° です。',
+    'circ2',{a1:30,a2:60}),
+];
+
+/* ============================================================
+   問題選択
+   ============================================================ */
+function selectProblems(diff){
+  if(diff==='oni') return shuffle(BANK_ONI).slice(0,10);
+  const RATIOS={easy:[7,3],normal:[5,5],hard:[3,7]};
+  const TBANKS={easy:BANK_TE,normal:BANK_TN,hard:BANK_TH};
+  const LBANKS={easy:BANK_LE,normal:BANK_LN,hard:BANK_LH};
+  const [tc,lc]=RATIOS[diff];
+  const t=shuffle([...TBANKS[diff]]).slice(0,Math.min(tc,TBANKS[diff].length));
+  const l=shuffle([...LBANKS[diff]]).slice(0,Math.min(lc,LBANKS[diff].length));
+  let combined=shuffle([...t,...l]);
+  // 10問に満たない場合は補充
+  const all=[...TBANKS[diff],...LBANKS[diff]];
+  let tries=0;
+  while(combined.length<10 && tries<50){
+    const extra=shuffle(all).find(q=>!combined.find(c=>c.id===q.id));
+    if(extra) combined.push(extra);
+    tries++;
+  }
+  return combined.slice(0,10);
+}
+
+/* ============================================================
+   ゲームエンジン
+   ============================================================ */
+function startGame(diff){
+  G.diff=diff; G.qs=selectProblems(diff);
+  G.idx=0; G.score=0; G.att=0; G.hlv=0;
+  G.wrongs=[]; G.topErr={}; G.done=false;
+  G.qStatus=new Array(G.qs.length).fill('fresh');
+  show('sQuiz');
+  showQuestion(0);
+}
+
+function retryWeak(){
+  const weak=G.qs.filter(q=>G.wrongs.includes(q.id));
+  if(!weak.length) return;
+  G.qs=shuffle(weak); G.idx=0; G.score=0; G.att=0; G.hlv=0;
+  G.wrongs=[]; G.done=false;
+  G.qStatus=new Array(G.qs.length).fill('fresh');
+  show('sQuiz');
+  showQuestion(0);
+}
+
+/* ---- 問題進捗ドット描画 ---- */
+function renderDots(){
+  const el=$('qdots'); if(!el) return;
+  el.innerHTML=G.qs.map((_,i)=>{
+    let c='qdot';
+    if(i===G.idx) c+=' cur';
+    const s=G.qStatus[i]||'fresh';
+    if(s==='ok')    c+=' ok';
+    else if(s==='retry') c+=' retry';
+    else if(s==='ng')    c+=' ng';
+    return `<div class="${c}">${i+1}</div>`;
+  }).join('');
+}
+
+/* ---- 問題表示 ---- */
+function showQuestion(idx){
+  const p=G.qs[idx];
+  G.att=0; G.hlv=0; G.done=false;
+  const total=G.qs.length;
+  $('qctr').textContent=`問題 ${idx+1} / ${total}`;
+  $('prf').style.width=`${(idx/total)*100}%`;
+  $('scr').textContent=`⭕ ${G.score}`;
+  // バッジ
+  const BADGE={easy:['かんたん','b-easy'],normal:['ふつう','b-norm'],
+    hard:['むずかしい','b-hard'],oni:['💀 鬼','b-oni']};
+  const [label,cls]=BADGE[G.diff]||BADGE.easy;
+  $('badge').textContent=label; $('badge').className=`badge ${cls}`;
+  // ドット
+  renderDots();
+  // SVG・問題文
+  $('svgbox').innerHTML=getSVG(p,0);
+  $('qtext').textContent=p.q;
+  // リセット
+  $('hbox').className='hbox';
+  $('fb').className='fb'; $('fb').textContent='';
+  $('expbox').className='expbox';
+  $('nextwrap').innerHTML='';
+  // 選択肢
+  const choices=shuffle([p.ans,...p.wr]);
+  const grid=$('choices'); grid.innerHTML='';
+  choices.forEach(v=>{
+    const btn=document.createElement('button');
+    btn.className='ch'; btn.textContent=`${v}°`;
+    btn.onclick=()=>checkAnswer(v,btn);
+    grid.appendChild(btn);
+  });
+  // ヒントボタン3つを常時表示
+  $('actbtn').innerHTML=
+    `<button class="btn b-hint hb-item" id="hb0" onclick="showHint(0)">💡 ヒント１</button>
+     <button class="btn b-hint hb-item" id="hb1" onclick="showHint(1)">💡 ヒント２</button>
+     <button class="btn b-hint hb-item" id="hb2" onclick="showHint(2)">💡 ヒント３</button>`;
+}
+
+/* ---- 解答チェック ---- */
+function checkAnswer(val,btn){
+  if(G.done) return;
+  const p=G.qs[G.idx];
+  if(val===p.ans){
+    // 正解
+    G.done=true; G.score++;
+    btn.className='ch ok';
+    G.qStatus[G.idx]=(G.att===0)?'ok':'retry';
+    renderDots();
+    setFB('ok','⭐ せいかい！すばらしい！');
+    starBurst();
+    $('prf').style.width=`${((G.idx+1)/G.qs.length)*100}%`;
+    $('scr').textContent=`⭕ ${G.score}`;
+    // 次の問題ボタンを追加
+    setTimeout(()=>{
+      $('nextwrap').innerHTML=
+        `<button class="btn b-next" onclick="nextQuestion()">
+          ${G.idx<G.qs.length-1?'次の問題 →':'🎉 結果を見る'}
+        </button>`;
+    },700);
+  } else {
+    G.att++;
+    btn.className='ch ng'; btn.disabled=true;
+    G.qStatus[G.idx]='ng';
+    renderDots();
+    if(G.att===1){
+      setFB('ng','もう一度考えてみよう！ヒントも使えるよ。');
+    } else {
+      // 2回目不正解 → 解説
+      G.done=true;
+      if(!G.wrongs.includes(p.id)){
+        G.wrongs.push(p.id);
+        (p.topics||[]).forEach(t=>{ G.topErr[t]=(G.topErr[t]||0)+1; });
+      }
+      document.querySelectorAll('.ch').forEach(b=>{
+        b.disabled=true;
+        const v=parseInt(b.textContent);
+        if(v===p.ans) b.className='ch ok';
+        else if(!b.classList.contains('ng')) b.style.opacity='.4';
+      });
+      setFB('ng',`正解は ${p.ans}° でした。`);
+      showExp(p.exp);
+      $('svgbox').innerHTML=getSVG(p,2);
+      setTimeout(()=>{
+        $('nextwrap').innerHTML=
+          `<button class="btn b-next" onclick="nextQuestion()">
+            ${G.idx<G.qs.length-1?'次の問題 →':'🎉 結果を見る'}
+          </button>`;
+      },500);
+    }
+  }
+}
+
+/* ---- 次の問題 ---- */
+function nextQuestion(){
+  G.idx++;
+  if(G.idx>=G.qs.length) showResults();
+  else showQuestion(G.idx);
+}
+
+/* ---- ヒント表示（各ボタンが独立） ---- */
+function showHint(level){
+  const p=G.qs[G.idx];
+  if(level>=p.hints.length) return;
+  $('hbox').className='hbox on';
+  $('ht').textContent=`💡 ヒント ${level+1}`;
+  $('hb').textContent=p.hints[level];
+  // ヒント2以上でSVGを色強調
+  if(level>=1) $('svgbox').innerHTML=getSVG(p,level+1);
+  // 押したボタンをハイライト
+  [0,1,2].forEach(i=>{
+    const b=$(`hb${i}`);
+    if(b) b.className=`btn b-hint hb-item${i===level?' lit':''}`;
+  });
+}
+
+/* ---- UI ヘルパー ---- */
+function setFB(type,msg){ const e=$('fb'); e.className=`fb ${type}`; e.textContent=msg; }
+function showExp(text){ const e=$('expbox'); e.className='expbox on'; $('eb').textContent=text; }
+
+/* ============================================================
+   結果画面
+   ============================================================ */
+function showResults(){
+  const total=G.qs.length, correct=G.score;
+  const wrong=total-correct, rate=Math.round((correct/total)*100);
+  $('rbig').textContent=`${correct} / ${total}`;
+  $('sok').textContent=correct;
+  $('sng').textContent=wrong;
+  $('srt').textContent=`${rate}%`;
+  const comments=[
+    [100,'🎉 パーフェクト！','全問正解！あなたは角度マスターだ！'],
+    [80, '🌟 よくできました！','とても上手です！苦手な問題に挑戦しよう！'],
+    [60, '✨ もう少し！','惜しい！もう一度練習してみよう！'],
+    [0,  '📚 れんしゅうしよう！','少し難しかったね。ヒントを使って練習しよう！'],
+  ];
+  const[,t,c]=comments.find(([min])=>rate>=min);
+  $('rtitle').textContent=t; $('rcom').textContent=c;
+  buildAnalysis();
+  buildQResults();
+  $('rwbtn').style.display=G.wrongs.length?'block':'none';
+  if(rate===100) starBurst();
+  show('sResult');
+}
+
+/* ---- 問題ごとの結果 ---- */
+function buildQResults(){
+  const LABEL={
+    ok:    ['✅','1回でせいかい'],
+    retry: ['🔶','2回目でせいかい'],
+    ng:    ['❌','まちがい'],
+    fresh: ['⬜','未回答'],
+  };
+  $('qresults').innerHTML=G.qs.map((q,i)=>{
+    const[ico,lbl]=LABEL[G.qStatus[i]||'fresh'];
+    return `<div class="ai"><span class="aico">${ico}</span><span>問題${i+1}：${lbl}</span></div>`;
+  }).join('');
+}
+
+/* ---- 学習分析 ---- */
+const TOPIC_NAMES={
+  triangle_45:'45°・45°・90°の三角定規',
+  triangle_30:'30°・60°・90°の三角定規',
+  combined_triangle:'三角定規の組み合わせ',
+  straight_line:'直線上の角の和（180°）',
+  vertical_angles:'対頂角（向かい合う角）',
+  supplementary:'直線上の補角（180°ー○°）',
+  '360_sum':'1周の角の和（360°）',
+  '180_sum':'直線上の複数の角',
+  '180_plus':'180°＋角度',
+  '270_minus':'270°ー角度',
+  three_lines:'3本の直線の交わり',
+  combined_triangle:'三角定規の組み合わせ',
+  multi_angle:'複数の角の計算',
+  multi_step:'複数ステップの推論',
+};
+
+function buildAnalysis(){
+  const tTotal={}, tCorrect={};
+  G.qs.forEach(q=>{
+    const wasWrong=G.wrongs.includes(q.id);
+    (q.topics||[]).forEach(t=>{
+      tTotal[t]=(tTotal[t]||0)+1;
+      if(!wasWrong) tCorrect[t]=(tCorrect[t]||0)+1;
+    });
+  });
+  let html='';
+  const shown=new Set();
+  for(const[topic,total] of Object.entries(tTotal)){
+    if(shown.has(topic)) continue;
+    shown.add(topic);
+    const correct=tCorrect[topic]||0;
+    const rate=Math.round((correct/total)*100);
+    const name=TOPIC_NAMES[topic]||topic;
+    let ico,msg;
+    if(rate===100) { ico='✅'; msg='よく理解できています！'; }
+    else if(rate>=50){ ico='🔶'; msg='もう少し練習しましょう。'; }
+    else             { ico='❌'; msg='重点的に練習しましょう！'; }
+    html+=`<div class="ai"><span class="aico">${ico}</span><span>${name}：${msg}</span></div>`;
+  }
+  $('anal').innerHTML=html||'<div class="ai"><span>分析データなし</span></div>';
+}
+
+/* ============================================================
+   星アニメーション
+   ============================================================ */
+function starBurst(){
+  const ct=$('sct');
+  const STARS=['⭐','🌟','✨','💫','🎉'];
+  for(let i=0;i<14;i++){
+    setTimeout(()=>{
+      const s=document.createElement('div');
+      s.className='star';
+      s.textContent=STARS[0|Math.random()*STARS.length];
+      s.style.left=`${5+Math.random()*90}%`;
+      s.style.top=`${10+Math.random()*70}%`;
+      s.style.animationDelay=`${Math.random()*.25}s`;
+      ct.appendChild(s);
+      setTimeout(()=>s.remove(),1400);
+    },i*80);
+  }
+}
+</script>
+</body>
+</html>
